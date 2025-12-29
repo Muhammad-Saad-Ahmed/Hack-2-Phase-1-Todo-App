@@ -56,8 +56,6 @@ class TodoApp:
             self.handle_pending_command()
         elif command.startswith("complete"):
             self.handle_complete_command(command)
-        elif command.startswith("uncomplete"):
-            self.handle_uncomplete_command(command)
         elif command.startswith("delete"):
             self.handle_delete_command(command)
         elif command.startswith("update"):
@@ -81,7 +79,6 @@ class TodoApp:
         print("  list - List all tasks")
         print("  pending - List only pending tasks")
         print("  complete <task_id> - Mark a task as completed")
-        print("  uncomplete <task_id> - Mark a task as incomplete")
         print("  delete <task_id> - Delete a task")
         print("  update <task_id> --title \"<new title>\" --description \"<new description>\" - Update a task")
         print("  help - Show this help message")
@@ -223,36 +220,6 @@ class TodoApp:
 
             if success:
                 print(f"Task {task_id} marked as completed.")
-            else:
-                print(f"Task with ID {task_id} not found.")
-        except ValueError:
-            print("Please provide a valid task ID (number).")
-        except KeyError:
-            print(f"Task with ID {parts[1]} not found.")
-
-    def handle_uncomplete_command(self, command: str):
-        """
-        Handle the uncomplete command to mark a task as incomplete.
-
-        Args:
-            command (str): The uncomplete command with task ID
-        """
-        try:
-            parts = command.split(" ", 1)
-            if len(parts) < 2:
-                print("Please provide a task ID. Usage: uncomplete <task_id>")
-                return
-
-            task_id = int(parts[1])
-            task = self.task_service.get_task_by_id(task_id)
-            if not task.completed:
-                print(f"Error: Task {task_id} is already incomplete.")
-                return
-
-            success = self.task_service.update_task(task_id, completed=False)
-
-            if success:
-                print(f"Task {task_id} marked as incomplete.")
             else:
                 print(f"Task with ID {task_id} not found.")
         except ValueError:
