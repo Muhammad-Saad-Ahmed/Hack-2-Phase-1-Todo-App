@@ -21,9 +21,9 @@
 
 ### Implementation for User Story 1
 
-- [ ] T001 [US1] In `src/services/task_service.py`, add the `update_task` method to the `TaskService` class. This method should find a task by its ID and update its `title` and/or `description` attributes based on the provided arguments.
-- [ ] T002 [US1] In `src/cli/todo_app.py`, implement the `update_task` function. This function will parse the `update` command, the task ID, and the optional `--title` and `--description` arguments, then call the `update_task` method in the `TaskService`.
-- [ ] T003 [US1] In `main.py`, modify the command-line parsing logic to recognize the `update` command and delegate its arguments to the `todo_app.update_task` function.
+- [x] T001 [US1] In `src/services/task_service.py`, add the `update_task` method to the `TaskService` class. This method should find a task by its ID and update its `title` and/or `description` attributes based on the provided arguments.
+- [x] T002 [US1] In `src/cli/todo_app.py`, implement the `update_task` function. This function will parse the 'update' command, the task ID, and the optional `--title` and `--description` arguments, then call the `update_task` method in the `TaskService`.
+- [x] T003 [US1] In `main.py`, modify the command-line parsing logic to recognize the `update` command and delegate its arguments to the `todo_app.update_task` function.
 
 **Checkpoint**: At this point, the `update` command should be fully functional.
 
@@ -37,9 +37,9 @@
 
 ### Implementation for User Story 2
 
-- [ ] T004 [US2] In `src/services/task_service.py`, add the `delete_task` method to the `TaskService` class. This method will find a task by its ID and remove it from the in-memory storage.
-- [ ] T005 [US2] In `src/cli/todo_app.py`, implement the `delete_task` function. This function will parse the `delete` command and the task ID, then call the `delete_task` method in the `TaskService`.
-- [ ] T006 [US2] In `main.py`, add the necessary logic to handle the `delete` command and delegate to `todo_app.delete_task`.
+- [x] T004 [US2] In `src/services/task_service.py`, add the `delete_task` method to the `TaskService` class. This method will find a task by its ID and remove it from the in-memory storage.
+- [x] T005 [US2] In `src/cli/todo_app.py`, implement the `delete_task` function. This function will parse the 'delete' command and the task ID, then call the `delete_task` method in the `TaskService`.
+- [x] T006 [US2] In `main.py`, add the necessary logic to handle the `delete` command and delegate to `todo_app.delete_task`.
 
 **Checkpoint**: At this point, the `delete` command should be fully functional.
 
@@ -53,9 +53,9 @@
 
 ### Implementation for User Story 3
 
-- [ ] T007 [US3] In `src/services/task_service.py`, add the `update_task_status` method to the `TaskService` class. This method will find a task by ID and set its `status` attribute.
-- [ ] T008 [US3] In `src/cli/todo_app.py`, implement two new functions: `complete_task` and `uncomplete_task`. These will parse their respective commands and call the `update_task_status` method in the `TaskService` with the correct status.
-- [ ] T009 [US3] In `main.py`, add logic to handle the `complete` and `uncomplete` commands, delegating to the new functions in `todo_app.py`.
+- [x] T007 [US3] In `src/services/task_service.py`, add the `update_task_status` method to the `TaskService` class. This method will find a task by ID and set its `status` attribute.
+- [x] T008 [US3] In `src/cli/todo_app.py`, implement two new functions: `complete_task` and `uncomplete_task`. These will parse their respective commands and call the `update_task_status` method in the `TaskService` with the correct status.
+- [x] T009 [US3] In `main.py`, add logic to handle the `complete` and `uncomplete` commands, delegating to the new functions in `todo_app.py`.
 
 **Checkpoint**: All user stories should now be independently functional.
 
@@ -63,7 +63,7 @@
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T010 Review and refine all new console output messages for clarity, consistency, and correctness, ensuring they match the CLI contract.
+- [x] T010 Review and refine all new console output messages for clarity, consistency, and correctness, ensuring they match the CLI contract.
 
 ---
 
