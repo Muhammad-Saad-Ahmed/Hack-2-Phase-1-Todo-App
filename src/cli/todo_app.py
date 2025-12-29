@@ -5,6 +5,7 @@ This module provides the TodoApp class which implements the command-line
 interface for the todo application, allowing users to add and view tasks.
 """
 from src.services.task_service import TaskService
+from src.models.task import Priority
 
 
 class TodoApp:
@@ -50,8 +51,8 @@ class TodoApp:
             self.show_help()
         elif command.startswith("add"):
             self.handle_add_command(command)
-        elif command in ["list", "l"]:
-            self.handle_list_command()
+        elif command.startswith("list") or command == "l":
+            self.handle_list_command(command)
         elif command in ["pending", "p"]:
             self.handle_pending_command()
         elif command.startswith("complete"):
@@ -75,113 +76,93 @@ class TodoApp:
         Show help information.
         """
         print("Available commands:")
-        print("  add - Add a new task (prompts for title and description)")
-        print("  list - List all tasks")
+        print("  add - Add a new task (prompts for title, description, priority, and tags)")
+        print("  list - List all tasks with optional filters and sorting")
+        print("    --search <keyword> - Search tasks by keyword")
+        print("    --status <status> - Filter by status (complete/incomplete)")
+        print("    --priority <level> - Filter by priority (High/Medium/Low)")
+        print("    --tags <tag1,tag2> - Filter by tags (must have all)")
+        print("    --sort-by <key> - Sort by priority or title")
         print("  pending - List only pending tasks")
         print("  complete <task_id> - Mark a task as completed")
         print("  delete <task_id> - Delete a task")
-        print("  update - Update a task (prompts for ID, title, and description)")
+        print("  update - Update a task (prompts for ID, title, description, priority, and tags)")
         print("  help - Show this help message")
         print("  exit - Exit the application")
     
     def handle_add_command(self, command: str):
         """
-        Handle the add command by prompting for title and description separately.
-
-        Args:
-            command (str): The add command
+        Handle the add command by prompting for title, description, priority, and tags.
         """
         print("Adding a new task...")
 
-        # Prompt for title
         title = input("Enter task title: ").strip()
         if not title:
             print("Title is required. Task not added.")
             return
 
-        # Prompt for description (optional)
-        description_input = input("Enter task description (optional, press Enter to skip): ")
-        description = description_input if description_input.strip() else None
+        description = input("Enter task description (optional): ").strip()
+        
+        priority_str = input("Enter priority (High/Medium/Low, defaults to Medium): ").strip().upper()
+        priority = Priority[priority_str] if priority_str in Priority.__members__ else Priority.MEDIUM
+
+        tags_str = input("Enter tags (comma-separated, optional): ").strip()
+        tags = [tag.strip() for tag in tags_str.split(',')] if tags_str else []
 
         try:
-            task = self.task_service.add_task(title, description)
+            task = self.task_service.add_task(title, description, priority, tags)
             print(f"Task added successfully with ID: {task.id}")
         except ValueError as e:
             print(f"Error: {e}")
     
-    def _parse_add_args(self, args_str: str) -> tuple:
+    def handle_list_command(self, command: str):
         """
-        Parse the arguments for the add command.
-        This is a simplified parser that handles quoted strings.
-
-        Args:
-            args_str (str): The arguments string
-
-        Returns:
-            tuple: (title, description) where description can be None
+        Handle the list command to display all tasks separated by completion status,
+        with optional filtering and sorting.
         """
-        # Simple parsing for quoted strings
-        parts = []
-        current_part = ""
-        in_quotes = False
-        i = 0
+        import shlex
+        parts = shlex.split(command)
+        
+        search = None
+        status = None
+        priority = None
+        tags = None
+        sort_by = None
 
-        while i < len(args_str):
-            char = args_str[i]
-
-            if char == '"':
-                in_quotes = not in_quotes
-                # Don't add the quote character to the part
-            elif char == ' ' and not in_quotes:
-                if current_part:
-                    parts.append(current_part)
-                    current_part = ""
-            else:
-                current_part += char
-
+        i = 1
+        while i < len(parts):
+            if parts[i] == '--search':
+                i += 1
+                if i < len(parts):
+                    search = parts[i]
+            elif parts[i] == '--status':
+                i += 1
+                if i < len(parts):
+                    status = parts[i]
+            elif parts[i] == '--priority':
+                i += 1
+                if i < len(parts):
+                    priority_str = parts[i].upper()
+                    if priority_str in Priority.__members__:
+                        priority = Priority[priority_str]
+            elif parts[i] == '--tags':
+                i += 1
+                if i < len(parts):
+                    tags = [tag.strip() for tag in parts[i].split(',')]
+            elif parts[i] == '--sort-by':
+                i += 1
+                if i < len(parts):
+                    sort_by = parts[i]
             i += 1
 
-        # Add the last part if it exists
-        if current_part:
-            parts.append(current_part)
-
-        # Extract title and description
-        title = parts[0] if len(parts) > 0 else ""
-        description = parts[1] if len(parts) > 1 else None
-
-        return title, description
-    
-    def handle_list_command(self):
-        """
-        Handle the list command to display all tasks separated by completion status.
-        """
-        all_tasks = self.task_service.get_all_tasks()
+        all_tasks = self.task_service.get_filtered_tasks(search=search, status=status, priority=priority, tags=tags, sort_by=sort_by)
 
         if not all_tasks:
             print("No tasks to show.")
             return
 
-        # Separate completed and pending tasks
-        completed_tasks = [task for task in all_tasks if task.completed]
-        pending_tasks = [task for task in all_tasks if not task.completed]
-
-        # Display pending tasks first
-        if pending_tasks:
-            print("Pending tasks:")
-            for task in pending_tasks:
-                print(task)
-            print()  # Add a blank line for separation
-
-        # Display completed tasks
-        if completed_tasks:
-            print("Completed tasks:")
-            for task in completed_tasks:
-                print(task)
-            print()  # Add a blank line for separation
-
-        # If no tasks in either category
-        if not pending_tasks and not completed_tasks:
-            print("No tasks to show.")
+        for task in all_tasks:
+            print(task)
 
     def handle_pending_command(self):
         """
@@ -253,43 +234,39 @@ class TodoApp:
     def handle_update_command(self, command: str):
         """
         Handle the update command to modify a task by prompting for inputs.
-
-        Args:
-            command (str): The update command
         """
         print("Updating a task...")
 
         try:
-            # Prompt for task ID
             task_id_input = input("Enter task ID to update: ").strip()
             if not task_id_input:
                 print("Task ID is required. Update cancelled.")
                 return
 
             task_id = int(task_id_input)
-
-            # Check if task exists
+            
             try:
                 existing_task = self.task_service.get_task_by_id(task_id)
-                print(f"Current task: {existing_task}")
             except KeyError:
                 print(f"Task with ID {task_id} not found.")
                 return
 
-            # Prompt for new title (optional, keep current if empty)
-            new_title_input = input(f"Enter new title (current: '{existing_task.title}', press Enter to keep current): ").strip()
-            new_title = new_title_input if new_title_input else None
-
-            # Prompt for new description (optional, keep current if empty)
-            new_description_input = input(f"Enter new description (current: '{existing_task.description}', press Enter to keep current): ")
-            new_description = new_description_input if new_description_input != "" else None
+            new_title = input(f"Enter new title (current: '{existing_task.title}', press Enter to keep): ").strip()
+            new_description = input(f"Enter new description (current: '{existing_task.description}', press Enter to keep): ")
             
-            if new_title is None and new_description is None:
-                print("No changes provided. Update cancelled.")
-                return
+            priority_str = input(f"Enter new priority (current: {existing_task.priority.value}, High/Medium/Low, press Enter to keep): ").strip().upper()
+            new_priority = Priority[priority_str] if priority_str in Priority.__members__ else None
 
-            # Update the task
-            success = self.task_service.update_task(task_id, title=new_title, description=new_description)
+            tags_str = input(f"Enter new tags (current: {', '.join(existing_task.tags)}, comma-separated, press Enter to keep): ")
+            new_tags = [tag.strip() for tag in tags_str.split(',')] if tags_str else None
+
+            success = self.task_service.update_task(
+                task_id, 
+                title=new_title if new_title else None, 
+                description=new_description if new_description != "" else None, 
+                priority=new_priority, 
+                tags=new_tags
+            )
 
             if success:
                 print(f"Task {task_id} updated successfully.")

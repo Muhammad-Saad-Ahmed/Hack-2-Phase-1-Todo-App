@@ -5,7 +5,7 @@ This module provides the TaskService class which handles task operations
 like adding, retrieving, and checking for tasks.
 """
 from typing import List, Optional
-from src.models.task import Task
+from src.models.task import Task, Priority
 from src.services.task_storage import TaskStorage
 
 
@@ -20,13 +20,15 @@ class TaskService:
         """
         self.storage = TaskStorage()
     
-    def add_task(self, title: str, description: Optional[str] = None) -> Task:
+    def add_task(self, title: str, description: Optional[str] = None, priority: Priority = Priority.MEDIUM, tags: Optional[List[str]] = None) -> Task:
         """
         Add a new task with a unique ID.
         
         Args:
             title (str): The title of the task (required)
             description (str, optional): The description of the task (optional)
+            priority (Priority): The priority of the task
+            tags (List[str], optional): The tags for the task
             
         Returns:
             Task: The newly created task with a unique ID
@@ -38,7 +40,7 @@ class TaskService:
         task_id = self.storage.get_next_id()
         
         # Create a new Task instance
-        task = Task(task_id=task_id, title=title, description=description, completed=False)
+        task = Task(task_id=task_id, title=title, description=description, completed=False, priority=priority, tags=tags)
         
         # Add the task to storage
         self.storage.add_task(task)
@@ -114,7 +116,37 @@ class TaskService:
         all_tasks = self.storage.get_all_tasks()
         return [task for task in all_tasks if not task.completed]
 
-    def update_task(self, task_id: int, title: str = None, description: str = None, completed: bool = None) -> bool:
+    def get_filtered_tasks(self, search: str = None, status: str = None, priority: Priority = None, tags: List[str] = None, sort_by: str = None) -> List[Task]:
+        """
+        Get a list of tasks based on filters and sorting.
+        """
+        tasks = self.get_all_tasks()
+
+        if search:
+            tasks = [task for task in tasks if search.lower() in task.title.lower() or search.lower() in task.description.lower()]
+        
+        if status:
+            if status == "complete":
+                tasks = [task for task in tasks if task.completed]
+            elif status == "incomplete":
+                tasks = [task for task in tasks if not task.completed]
+
+        if priority:
+            tasks = [task for task in tasks if task.priority == priority]
+            
+        if tags:
+            tasks = [task for task in tasks if all(tag in task.tags for tag in tags)]
+
+        if sort_by:
+            if sort_by == "priority":
+                priority_map = {Priority.HIGH: 0, Priority.MEDIUM: 1, Priority.LOW: 2}
+                tasks.sort(key=lambda x: priority_map.get(x.priority, 99))
+            elif sort_by == "title":
+                tasks.sort(key=lambda x: x.title.lower())
+
+        return tasks
+
+    def update_task(self, task_id: int, title: str = None, description: str = None, completed: bool = None, priority: Priority = None, tags: List[str] = None) -> bool:
         """
         Update a task's properties.
 
@@ -123,13 +155,15 @@ class TaskService:
             title (str, optional): New title for the task
             description (str, optional): New description for the task
             completed (bool, optional): New completion status for the task
+            priority (Priority, optional): New priority for the task
+            tags (List[str], optional): New list of tags for the task
 
         Returns:
             bool: True if the task was found and updated, False otherwise
         """
         try:
             task = self.storage.get_task_by_id(task_id)
-            task.update(title, description, completed)
+            task.update(title=title, description=description, completed=completed, priority=priority, tags=tags)
             return True
         except KeyError:
             return False
