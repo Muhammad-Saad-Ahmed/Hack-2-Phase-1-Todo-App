@@ -5,6 +5,7 @@ This module provides the TaskService class which handles task operations
 like adding, retrieving, and checking for tasks.
 """
 from typing import List, Optional
+from datetime import date, timedelta
 from src.models.task import Task, Priority
 from src.services.task_storage import TaskStorage
 
@@ -20,76 +21,53 @@ class TaskService:
         """
         self.storage = TaskStorage()
     
-    def add_task(self, title: str, description: Optional[str] = None, priority: Priority = Priority.MEDIUM, tags: Optional[List[str]] = None) -> Task:
+    def add_task(self, title: str, description: Optional[str] = None, priority: Priority = Priority.MEDIUM, tags: Optional[List[str]] = None, due_date: Optional[date] = None, recurrence_rule: Optional[str] = None) -> Task:
         """
         Add a new task with a unique ID.
-        
-        Args:
-            title (str): The title of the task (required)
-            description (str, optional): The description of the task (optional)
-            priority (Priority): The priority of the task
-            tags (List[str], optional): The tags for the task
-            
-        Returns:
-            Task: The newly created task with a unique ID
         """
         if not title:
             raise ValueError("Title must be provided")
         
-        # Generate a unique ID for the new task
         task_id = self.storage.get_next_id()
-        
-        # Create a new Task instance
-        task = Task(task_id=task_id, title=title, description=description, completed=False, priority=priority, tags=tags)
-        
-        # Add the task to storage
+        task = Task(task_id=task_id, title=title, description=description, priority=priority, tags=tags, due_date=due_date, recurrence_rule=recurrence_rule)
         self.storage.add_task(task)
-        
         return task
     
     def get_task_by_id(self, task_id: int) -> Task:
         """
         Get a task by its ID.
-        
-        Args:
-            task_id (int): The ID of the task to retrieve
-            
-        Returns:
-            Task: The task with the given ID
         """
         return self.storage.get_task_by_id(task_id)
     
     def get_all_tasks(self) -> List[Task]:
         """
         Get all tasks.
-        
-        Returns:
-            List[Task]: A list of all tasks
         """
         return self.storage.get_all_tasks()
     
     def has_tasks(self) -> bool:
         """
         Check if there are any tasks.
-
-        Returns:
-            bool: True if there are tasks, False otherwise
         """
         return self.storage.has_tasks()
 
     def complete_task(self, task_id: int) -> bool:
         """
-        Mark a task as completed.
-
-        Args:
-            task_id (int): The ID of the task to mark as completed
-
-        Returns:
-            bool: True if the task was found and updated, False otherwise
+        Mark a task as completed and handle recurrence.
         """
         try:
             task = self.storage.get_task_by_id(task_id)
             task.mark_completed()
+
+            if task.recurrence_rule and task.due_date:
+                new_due_date = None
+                if task.recurrence_rule == 'daily':
+                    new_due_date = task.due_date + timedelta(days=1)
+                elif task.recurrence_rule == 'weekly':
+                    new_due_date = task.due_date + timedelta(weeks=1)
+
+                if new_due_date:
+                    self.add_task(task.title, task.description, task.priority, task.tags, new_due_date, task.recurrence_rule)
             return True
         except KeyError:
             return False
@@ -97,21 +75,12 @@ class TaskService:
     def delete_task(self, task_id: int) -> bool:
         """
         Delete a task by its ID.
-
-        Args:
-            task_id (int): The ID of the task to delete
-
-        Returns:
-            bool: True if the task was found and deleted, False otherwise
         """
         return self.storage.delete_task(task_id)
 
     def get_pending_tasks(self) -> list:
         """
         Get all pending (not completed) tasks.
-
-        Returns:
-            list: A list of pending tasks
         """
         all_tasks = self.storage.get_all_tasks()
         return [task for task in all_tasks if not task.completed]
@@ -146,24 +115,13 @@ class TaskService:
 
         return tasks
 
-    def update_task(self, task_id: int, title: str = None, description: str = None, completed: bool = None, priority: Priority = None, tags: List[str] = None) -> bool:
+    def update_task(self, task_id: int, title: str = None, description: str = None, completed: bool = None, priority: Priority = None, tags: List[str] = None, due_date: date = None, recurrence_rule: str = None) -> bool:
         """
         Update a task's properties.
-
-        Args:
-            task_id (int): The ID of the task to update
-            title (str, optional): New title for the task
-            description (str, optional): New description for the task
-            completed (bool, optional): New completion status for the task
-            priority (Priority, optional): New priority for the task
-            tags (List[str], optional): New list of tags for the task
-
-        Returns:
-            bool: True if the task was found and updated, False otherwise
         """
         try:
             task = self.storage.get_task_by_id(task_id)
-            task.update(title=title, description=description, completed=completed, priority=priority, tags=tags)
+            task.update(title=title, description=description, completed=completed, priority=priority, tags=tags, due_date=due_date, recurrence_rule=recurrence_rule)
             return True
         except KeyError:
             return False
