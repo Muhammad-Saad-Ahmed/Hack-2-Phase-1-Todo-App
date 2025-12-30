@@ -1,95 +1,113 @@
-# Feature Specification: Intelligent Features with Professional Console Styling
+# Feature Specification: Intelligent & Styled Console UX
 
 **Feature Branch**: `004-console-styling-ux`
-**Created**: 2025-12-29
+**Created**: 2025-12-30
 **Status**: Draft
 **Input**: User description: "Phase III: Intelligent Features with Professional Console Styling..."
 
-## User Problem
+## 1. User Problem
 
-The application lacks advanced task management capabilities such as deadlines and recurring tasks. Additionally, its console output is purely functional, making it hard to parse at a glance. This feature aims to add intelligence and present all information in a professional, readable, and visually organized manner.
+The application currently lacks both the advanced functionality required for effective task management (like deadlines and recurring tasks) and the professional presentation expected of a quality CLI tool. This makes it difficult for users to manage time-sensitive or repeating tasks and hard to parse information at a glance.
 
-## User Scenarios & Testing *(mandatory)*
+This feature will solve both problems by introducing **intelligent features** and a **professional console UX** simultaneously.
 
-### User Story 1 - Set Task Deadlines (Priority: P1)
+## 2. User Scenarios & Testing *(mandatory)*
 
-As a user, I want to set due dates for my tasks so I can manage my time effectively and see which tasks are urgent.
+### User Story 1: Manage Time-Sensitive Tasks with Clear Visuals (P1)
 
-**Independent Test**: Create a task with a due date. List tasks to verify the due date is displayed. Update the due date and verify the change.
+As a user, I want to set due dates for my tasks and see them clearly highlighted, especially when overdue, so I can effectively prioritize and manage my deadlines.
+
+**Independent Test**:
+1. Create a task with a due date in the future.
+2. Create a task with a due date in the past.
+3. List the tasks and verify that both are displayed in an aligned `Due Date` column, with the overdue task visually distinct (e.g., different color, `⏰` symbol).
 
 **Acceptance Scenarios**:
-1. **Given** I add a task, **When** I provide a due date (e.g., "2025-12-31"), **Then** the task is created with that due date.
-2. **Given** a task has a past due date, **When** I list tasks, **Then** it is visually highlighted as overdue.
-3. **Given** a task has a due date, **When** it is displayed, **Then** a reminder symbol (e.g., `⏰`) is shown.
+- **Given** I add a task with a due date "2025-12-31", **When** I list my tasks, **Then** the due date is displayed in a formatted, aligned column.
+- **Given** a task's due date has passed, **When** I list my tasks, **Then** the task's entire row or due date is styled in a warning color (e.g., yellow) to indicate it is overdue.
+- **Given** I update a task to add a due date, **When** I list it, **Then** the new due date is visible and correctly formatted.
 
 ---
 
-### User Story 2 - Create Recurring Tasks (Priority: P2)
+### User Story 2: Automate Recurring Tasks (P2)
 
-As a user, I want to define tasks that repeat automatically (e.g., daily, weekly), so I don't have to create them manually each time.
+As a user, I want to create tasks that repeat on a schedule (e.g., weekly) so that I don't have to manually re-create them.
 
-**Independent Test**: Create a weekly recurring task. Mark it as complete. Verify that a new task for the next week is automatically created.
+**Independent Test**:
+1. Create a task with a "weekly" recurrence rule and a due date.
+2. Mark the task as complete.
+3. List the tasks and verify that the original task is marked complete, and a new, identical task has been created with a due date 7 days after the original.
 
 **Acceptance Scenarios**:
-1. **Given** I add a task with a "weekly" recurrence, **When** I mark the task as complete, **Then** a new task is created with the same title, priority, and tags, with its due date advanced by 7 days.
-2. **Given** a recurring task, **When** it is displayed, **Then** it is marked with a recurrence symbol (e.g., `🔁`).
+- **Given** I create a task with `--recurrence weekly`, **When** I view it in the list, **Then** it is marked with a recurrence symbol (e.g., `🔁`).
+- **Given** a weekly recurring task due today is marked complete, **When** I list tasks again, **Then** a new pending task exists with a due date of 7 days from now.
+- **Given** a non-recurring task is marked complete, **When** I list tasks, **Then** no new task is created.
 
 ---
 
-### User Story 3 - View a Well-Formatted and Styled Task List (Priority: P1)
+### User Story 3: Use a Polished and Readable Interface (P1)
 
-As a user, I want to see my tasks in a clean, aligned, and visually organized table, so I can quickly understand their status, priority, and deadlines.
+As a user, I want all output from the application to be structured, styled, and aligned, so that the application feels like a professional tool and I can read the information without cognitive friction.
 
-**Independent Test**: Create tasks with varying data. Run the `list` command and visually inspect the output for alignment, color-coding, and symbol usage.
-
-**Acceptance Scenarios**:
-1. **Given** I have several tasks, **When** I run the `list` command, **Then** the tasks are displayed in a table with aligned columns for ID, Status, Priority, Due Date, Title, and Tags.
-2. **Given** a task is complete, **When** it is displayed, **Then** it is visually distinguished (e.g., `[✔]` and green color).
-3. **Given** a task has high priority, **When** it is displayed, **Then** its priority is styled for emphasis (e.g., `(H)` and red color).
-
----
-
-### User Story 4 - Receive Clear Action Feedback (Priority: P1)
-
-As a user, I want to receive immediate and visually distinct feedback for my actions, so I am confident about the outcome of my commands.
-
-**Independent Test**: Execute commands that succeed and fail. Verify that success and error messages are styled differently.
+**Independent Test**:
+1. Run various commands (`add`, `list`, `update` with success, `update` with error).
+2. Verify that every command's output has a consistent header and separator.
+3. Verify that the task list is always rendered as an aligned table.
+4. Verify success and error messages are visually distinct from each other and from normal output.
 
 **Acceptance Scenarios**:
-1. **Given** I successfully add a task, **When** the confirmation is shown, **Then** it is styled as a success message (e.g., green text with `✔`).
-2. **Given** I attempt an invalid action, **When** the error is shown, **Then** it is styled as an error message (e.g., red text with `✖`).
+- **Given** any command is run, **When** output is produced, **Then** it is prefixed with a styled header (e.g., `[ TASKS ]`) and a separator line.
+- **Given** the `list` command is run, **When** tasks are displayed, **Then** they appear in a table with aligned columns for `ID`, `Status`, `Priority`, `Due Date`, `Title`, and `Tags`.
+- **Given** a task is successfully added, **When** a confirmation is shown, **Then** it is styled as a success message (e.g., `✔ Success: ...` in green).
+- **Given** an invalid task ID is used, **When** an error is shown, **Then** it is styled as an error message (e.g., `✖ Error: ...` in red).
 
-## Requirements *(mandatory)*
+## 3. Requirements *(mandatory)*
 
-### Functional Requirements
+### Intelligent Feature Requirements
 
-- **FR-001**: System MUST allow users to add an optional `due_date` (YYYY-MM-DD format) to a task.
-- **FR-002**: System MUST allow users to define an optional recurrence rule for a task (e.g., 'daily', 'weekly').
-- **FR-003**: When a recurring task is completed, a new task with an advanced due date MUST be created automatically.
-- **FR-004**: All command outputs MUST have a structured layout (Header, Separator, Content).
-- **FR-005**: Task lists MUST be displayed in aligned columns.
-- **FR-006**: The UI MUST use symbols for status (`✔`/` `), priority (`H`/`M`/`L`), due dates (`⏰`), and recurrence (`🔁`).
-- **FR-007**: The UI MUST use ANSI escape codes for styling, with graceful fallbacks for unsupported terminals.
-    - **Colors**: Green for success/completed, Red for errors/high-priority, Yellow for warnings.
-- **FR-008**: All existing functionality from previous phases MUST remain intact.
+- **FR-001**: The `Task` model MUST be extended to include an optional `due_date` (datetime object) and an optional `recurrence_rule` (e.g., 'daily', 'weekly').
+- **FR-002**: The `add` and `update` commands MUST be extended to allow setting `due_date` and `recurrence_rule`.
+- **FR-003**: When a recurring task is marked as complete, the system MUST automatically generate the next instance of that task with an appropriately advanced due date.
+
+### Professional Styling Requirements
+
+- **FR-004**: A centralized styling module (e.g., `theme.py`) MUST be created to manage all ANSI codes and symbols.
+- **FR-005**: All command outputs MUST be rendered through a standardized function that applies headers, separators, and appropriate styling.
+- **FR-006**: The task list MUST be rendered in a tabular format with consistently aligned columns. Text that exceeds column width MUST be gracefully truncated (e.g., with `...`).
+- **FR-007**: Specific symbols MUST be used for:
+    - Status: `✔` (complete) vs. ` ` (pending)
+    - Priority: `H`/`M`/`L`
+    - Recurrence: `🔁`
+    - Due Date: `⏰` (if a due date is set)
+- **FR-008**: Specific colors MUST be used for:
+    - High Priority & Errors: Red
+    - Overdue & Medium Priority: Yellow
+    - Completed & Success: Green
+- **FR-009**: All styling MUST gracefully degrade on terminals that do not support it.
+
+### General Requirements
+
+- **FR-010**: All existing functionality from previous phases must be preserved and integrated with the new features and styling.
+
+## 4. Key Entities & Assumptions
 
 ### Key Entities
 
 - **Task**:
-    - **Attributes**: `id`, `title`, `description`, `status`, `priority`, `tags`
+    - **Existing Attributes**: `id`, `title`, `description`, `status`, `priority`, `tags`
     - **New Attributes**:
-        - `due_date: Optional[date]` - The date the task is due.
-        - `recurrence_rule: Optional[str]` - The recurrence frequency (e.g., 'daily', 'weekly').
+        - `due_date: Optional[datetime]`
+        - `recurrence_rule: Optional[str]`
 
 ### Assumptions
 
-- **Console-Only Notifications**: The requirement for "reminders" will be interpreted as in-console visual indicators (symbols and styling) for upcoming or overdue tasks, not system-level or browser notifications, to adhere to the "console-only" technical constraint.
+- **Console-Only Reminders**: The requirement for "reminders" will be fulfilled via in-console styling for overdue tasks (e.g., color and symbols), not via system notifications. This adheres to the project's "console-only" constraint.
 
-## Success Criteria *(mandatory)*
+## 5. Success Criteria *(mandatory)*
 
-- **SC-001**: Users can successfully set and update due dates and recurrence rules on tasks.
-- **SC-002**: Completing a recurring task correctly generates the next occurrence.
-- **SC-003**: The `list` command's output is a consistently aligned table, clearly displaying all task attributes including new symbols for due dates and recurrence.
-- **SC-004**: Color and symbols are used effectively to make task status, priority, and urgency immediately apparent.
-- **SC-005**: All styling degrades gracefully on terminals that do not support it.
-- **SC-006**: All success and error messages are consistently and distinctively styled across all commands.
+- **SC-001**: Users can successfully create, update, and view tasks with due dates and recurrence rules.
+- **SC-002**: The application automatically handles the lifecycle of recurring tasks upon completion.
+- **SC-003**: The entire console output is visually coherent, with aligned tables and consistent headers for all commands.
+- **SC-004**: Users can instantly identify a task's status, priority, and urgency (overdue) from the styled `list` view.
+- **SC-005**: All success, error, and informational messages are clearly distinguishable.
+- **SC-006**: The application remains fully functional and readable in a monochrome terminal.

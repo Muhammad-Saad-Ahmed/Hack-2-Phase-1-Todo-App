@@ -28,6 +28,8 @@ All colors are based on standard ANSI escape codes.
 | **High Prio**| `H`    | High priority.                      |
 | **Med Prio** | `M`    | Medium priority.                    |
 | **Low Prio** | `L`    | Low priority.                       |
+| **Due Date** | `⏰`    | Indicates a task has a due date.    |
+| **Recurrence**| `🔁`   | Indicates a recurring task.         |
 
 ## 3. Layout and Formatting
 
