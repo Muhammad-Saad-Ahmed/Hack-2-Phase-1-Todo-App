@@ -13,7 +13,7 @@ app.task_service.complete_task(task2.id)
 
 print('Testing task display with markers:')
 print('All tasks:')
-app.handle_list_command()
+app.handle_list_command("list")
 
 print('Pending tasks only:')
 app.handle_pending_command()

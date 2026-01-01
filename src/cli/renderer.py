@@ -60,19 +60,19 @@ def render_task_list(tasks: list):
         # Status styling
         status_symbol = theme.STATUS_COMPLETE if task.completed else theme.STATUS_PENDING
         status_text = _apply_style(status_symbol, theme.GREEN if task.completed else "")
-        
+
         # Priority styling
         prio_color = ""
         prio_symbol = ""
-        if task.priority == theme.Priority.HIGH:
+        if task.priority == Priority.HIGH:
             prio_color = theme.RED
             prio_symbol = theme.PRIORITY_HIGH
-        elif task.priority == theme.Priority.MEDIUM:
+        elif task.priority == Priority.MEDIUM:
             prio_color = theme.YELLOW
             prio_symbol = theme.PRIORITY_MEDIUM
-        elif task.priority == theme.Priority.LOW:
+        elif task.priority == Priority.LOW:
             prio_symbol = theme.PRIORITY_LOW
-        priority_text = _apply_style(f"({prio_symbol})", prio_color)
+        priority_text = _apply_style(prio_symbol, prio_color)
 
         # Due Date styling
         due_date_text = "N/A"
@@ -86,7 +86,7 @@ def render_task_list(tasks: list):
             else:
                 due_date_symbol = theme.DUE_DATE
         due_date_display = _apply_style(due_date_text, due_date_color, due_date_symbol)
-        
+
         # Recurrence styling
         recurrence_display = _apply_style(theme.RECURRENCE, theme.CYAN) if task.recurrence_rule else ""
 
@@ -99,7 +99,7 @@ def render_task_list(tasks: list):
         tags_display = ", ".join(task.tags)
         if len(tags_display) > TAGS_WIDTH:
             tags_display = tags_display[:TAGS_WIDTH-3] + "..."
-        
+
         row = (
             f"{task.id:<{ID_WIDTH}} | "
             f"{status_text:<{STATUS_WIDTH + len(theme.RESET) + (len(theme.GREEN) if task.completed else 0)}} | "

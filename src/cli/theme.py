@@ -11,15 +11,15 @@ BOLD = "\033[1m"
 RESET = "\033[0m"
 
 # UI Symbols
-SUCCESS = "✔"
-ERROR = "✖"
-STATUS_COMPLETE = "✔"
-STATUS_PENDING = " "
-PRIORITY_HIGH = "H"
-PRIORITY_MEDIUM = "M"
-PRIORITY_LOW = "L"
-RECURRENCE = "🔁"
-DUE_DATE = "⏰"
+SUCCESS = "[+]"
+ERROR = "[X]"
+STATUS_COMPLETE = "[X]"
+STATUS_PENDING = "[ ]"
+PRIORITY_HIGH = "(H)"
+PRIORITY_MEDIUM = "(M)"
+PRIORITY_LOW = "(L)"
+RECURRENCE = "[R]"
+DUE_DATE = "[@]"
 
 # Feature Flags
 COLORS_ENABLED = True # Set to False to disable colors for terminals that don't support them
